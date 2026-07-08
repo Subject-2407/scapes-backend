@@ -46,6 +46,16 @@ $allowedOrigins = [
   'http://127.0.0.1:8000',
 ];
 
+$extraOrigins = trim((string) ($_ENV['ALLOWED_ORIGINS'] ?? $_SERVER['ALLOWED_ORIGINS'] ?? ''));
+if ($extraOrigins !== '') {
+  foreach (explode(',', $extraOrigins) as $extraOrigin) {
+    $extraOrigin = trim($extraOrigin);
+    if ($extraOrigin !== '') {
+      $allowedOrigins[] = $extraOrigin;
+    }
+  }
+}
+
 if (in_array($origin, $allowedOrigins, true)) {
   header('Access-Control-Allow-Origin: ' . $origin);
   header('Vary: Origin');

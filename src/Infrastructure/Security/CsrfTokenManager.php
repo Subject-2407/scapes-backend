@@ -66,27 +66,39 @@ class CsrfTokenManager {
    *
    * @param int $expiresAt Unix timestamp expiry.
    * @param bool $isHttps True jika request berjalan melalui HTTPS.
+   * @param string $domain Domain cookie. Kosongkan jika frontend dan backend
+   * berada di host yang sama. Isi dengan domain induk (misal
+   * ".scapes.my.id") jika frontend dan backend berada di subdomain
+   * berbeda, supaya JS frontend tetap bisa membaca cookie ini.
    *
    * @return array<string, mixed> Opsi setcookie.
    */
-  public function cookieOptions(int $expiresAt, bool $isHttps): array {
-    return [
+  public function cookieOptions(int $expiresAt, bool $isHttps, string $domain = ''): array {
+    $options = [
       'expires' => $expiresAt,
       'path' => '/',
       'secure' => $isHttps,
       'httponly' => false,
       'samesite' => 'Lax',
     ];
+
+    if ($domain !== '') {
+      $options['domain'] = $domain;
+    }
+
+    return $options;
   }
 
   /**
    * Template opsi cookie untuk menghapus CSRF token.
    *
    * @param bool $isHttps True jika request berjalan melalui HTTPS.
+   * @param string $domain Domain cookie, harus sama dengan yang dipakai
+   * saat cookie diterbitkan agar browser benar-benar menghapusnya.
    *
    * @return array<string, mixed> Opsi setcookie.
    */
-  public function expiredCookieOptions(bool $isHttps): array {
-    return $this->cookieOptions(time() - 3600, $isHttps);
+  public function expiredCookieOptions(bool $isHttps, string $domain = ''): array {
+    return $this->cookieOptions(time() - 3600, $isHttps, $domain);
   }
 }

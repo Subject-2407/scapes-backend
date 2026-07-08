@@ -196,7 +196,8 @@ class AuthController {
         $csrfManager->generateToken(),
         $csrfManager->cookieOptions(
           (int) $result['expires_at_unix'],
-          $this->isHttps()
+          $this->isHttps(),
+          $this->cookieDomain()
         )
       );
 
@@ -263,7 +264,8 @@ class AuthController {
         CsrfTokenManager::COOKIE_NAME,
         '',
         $csrfManager->expiredCookieOptions(
-          $this->isHttps()
+          $this->isHttps(),
+          $this->cookieDomain()
         )
       );
 
@@ -370,6 +372,20 @@ class AuthController {
       ($_SERVER['HTTPS'] ?? '') === 'on'
       || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https'
     );
+  }
+
+  /**
+   * Domain cookie CSRF dari environment variable.
+   *
+   * Diisi saat frontend dan backend berada di subdomain berbeda (misal
+   * ".scapes.my.id") supaya JS frontend tetap bisa membaca cookie CSRF.
+   * Kosong berarti cookie host-only, cocok untuk frontend dan backend
+   * yang berada di host yang sama (misal saat development lokal).
+   *
+   * @return string
+   */
+  private function cookieDomain(): string {
+    return trim((string) ($_ENV['COOKIE_DOMAIN'] ?? $_SERVER['COOKIE_DOMAIN'] ?? ''));
   }
 
   /**
